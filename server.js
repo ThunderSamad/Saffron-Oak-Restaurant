@@ -1,0 +1,11 @@
+require('dotenv').config();
+const express = require('express'), path = require('path'), cors = require('cors');
+const connectDB = require('./config/db');
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use('/api', require('./routes/api'));
+app.use(express.static(path.join(__dirname, 'public')));
+app.use((err, req, res, next) => { console.error(err); res.status(err.status || 500).json({ error: err.message || 'Server error' }); });
+const PORT = process.env.PORT || 3000;
+connectDB().then(() => app.listen(PORT, () => console.log('Server running at http://localhost:' + PORT)));

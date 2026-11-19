@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the Saffron & Oak menu: freshly prepared Indian and continental favourites in Pune.">
+  <meta name="theme-color" content="#421426">
+  <title>Our Menu | Saffron &amp; Oak</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/images/saffron-oak-mark.svg"></head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <section class="page-hero menu-hero">
+      <div class="wrap">
+        <span class="eyebrow light">FRESH FROM OUR KITCHEN</span>
+        <h1>A menu made<br><em>for sharing.</em></h1>
+        <p>Familiar comforts, seasonal favourites and something new to discover.</p>
+      </div>
+    </section>
+    <section class="menu-section">
+      <div class="wrap">
+        <div class="menu-intro">
+          <div><span class="eyebrow">THE COLLECTION</span><h2>Find your <em>favourite.</em></h2></div>
+          <p>Every dish is prepared with care. Let us know about dietary preferences when you book.</p>
+        </div>
+        <div class="menu-tools">
+          <div class="cats" id="cats" aria-label="Filter menu by category"></div>
+          <label class="menu-search" for="menuSearch"><span aria-hidden="true">⌕</span><input id="menuSearch" type="search" placeholder="Search dishes…" autocomplete="off"><kbd>⌘ K</kbd></label>
+        </div>
+        <div class="menu-results" id="menuResults" aria-live="polite"></div>
+        <div class="dish-grid menu-grid" id="items"><div class="loading-card">Loading our menu…</div></div>
+      </div>
+    </section>
+    <section class="menu-note"><div class="wrap"><p><strong>A note from our kitchen</strong> — Please inform our team of any allergies or dietary requirements. Menu items and availability may vary with the season.</p></div></section>
+  </main>
+  <div id="foot"></div>
+  <script src="/js/app.js"></script>
+  <script>
+    const categoryHost = document.getElementById('cats');
+    const itemsHost = document.getElementById('items');
+    const searchHost = document.getElementById('menuSearch');
+    const resultsHost = document.getElementById('menuResults');
+    let menuItems = [];
+    let activeCategory = 'All';
+
+    function renderMenu() {
+      const query = searchHost.value.trim().toLowerCase();
+      const visible = menuItems.filter(item => {
+        const categoryMatch = activeCategory === 'All' || item.category === activeCategory;
+        const searchText = `${item.name || ''} ${item.description || ''} ${item.category || ''}`.toLowerCase();
+        return categoryMatch && searchText.includes(query);
+      });
+      categoryHost.innerHTML = ['All', ...new Set(menuItems.map(item => item.category).filter(Boolean))]
+        .map(category => `<button type="button" class="${category === activeCategory ? 'on' : ''}" data-category="${esc(category)}" aria-pressed="${category === activeCategory}">${esc(category)}</button>`).join('');
+      resultsHost.textContent = `${visible.length} ${visible.length === 1 ? 'dish' : 'dishes'}${query ? ` matching “${searchHost.value.trim()}”` : ''}`;
+      itemsHost.innerHTML = visible.map(item => dishCard(item)).join('') || '<div class="empty-state menu-empty"><strong>No dishes found.</strong><span>Try another search or choose a different category.</span></div>';
+    }
+
+    categoryHost.addEventListener('click', event => {
+      const button = event.target.closest('button[data-category]');
+      if (!button) return;
+      activeCategory = button.dataset.category;
+      renderMenu();
+    });
+    searchHost.addEventListener('input', renderMenu);
+    document.addEventListener('keydown', event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault(); searchHost.focus();
+      }
+      if (event.key === 'Escape' && document.activeElement === searchHost) {
+        searchHost.value = ''; renderMenu(); searchHost.blur();
+      }
+    });
+    api('/menu').then(items => { menuItems = items; renderMenu(); })
+      .catch(() => { itemsHost.innerHTML = '<p class="empty-state">We could not load the menu. Please refresh the page.</p>'; resultsHost.textContent = ''; });
+  </script>
+</body>
+</html>

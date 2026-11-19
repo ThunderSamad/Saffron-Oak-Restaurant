@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Saffron &amp; Oak favicon">
+  <defs>
+    <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2D9A7"/>
+      <stop offset="1" stop-color="#B78343"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#petal)" stroke="#E6C58D" stroke-width="1.1" stroke-linejoin="round">
+    <path d="M48 43C35 32 35 15 48 7C61 15 61 32 48 43Z"/>
+    <path d="M48 43C32 38 19 26 25 12C41 13 49 26 48 43Z" transform="rotate(-58 48 48)"/>
+    <path d="M48 43C32 38 19 26 25 12C41 13 49 26 48 43Z" transform="rotate(58 48 48)"/>
+    <path d="M48 43C35 32 35 15 48 7C61 15 61 32 48 43Z" transform="rotate(125 48 48) scale(.78 1) translate(13 12)"/>
+    <path d="M48 43C35 32 35 15 48 7C61 15 61 32 48 43Z" transform="rotate(-125 48 48) scale(.78 1) translate(13 12)"/>
+  </g>
+  <circle cx="48" cy="48" r="6.2" fill="#F7E5C3" stroke="#A87539" stroke-width="1.5"/>
+  <path d="M48 55V82M48 69C40 62 32 63 28 68C35 77 42 77 48 72M48 74C55 66 63 66 68 71C62 80 54 80 48 77" fill="none" stroke="#C49A5C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

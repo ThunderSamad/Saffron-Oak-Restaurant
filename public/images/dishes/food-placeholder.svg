@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" role="img" aria-label="Dish photo unavailable">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29251e"/><stop offset="1" stop-color="#11110f"/></linearGradient></defs>
+  <rect width="900" height="650" fill="url(#g)"/>
+  <circle cx="450" cy="300" r="155" fill="none" stroke="#b18a50" stroke-width="5" opacity=".8"/>
+  <circle cx="450" cy="300" r="128" fill="none" stroke="#b18a50" stroke-width="2" opacity=".45"/>
+  <path d="M335 310c0-62 51-113 115-113s115 51 115 113-51 113-115 113-115-51-115-113Z" fill="#eee4d4" opacity=".08"/>
+  <path d="M382 320c18-42 42-63 68-63s50 21 68 63c-18 31-41 47-68 47s-50-16-68-47Z" fill="none" stroke="#d8bd91" stroke-width="7" stroke-linecap="round"/>
+  <path d="M450 235v-28m-13 15 13-15 13 15" fill="none" stroke="#d8bd91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="450" y="520" fill="#d8bd91" font-family="Georgia,serif" font-size="27" text-anchor="middle">Saffron &amp; Oak</text>
+  <text x="450" y="555" fill="#aaa092" font-family="Arial,sans-serif" font-size="15" letter-spacing="4" text-anchor="middle">FRESH FROM OUR KITCHEN</text>
+</svg>
