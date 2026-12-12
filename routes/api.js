@@ -48,8 +48,27 @@ router.delete('/menu/:id', auth, admin, wrap(async (req, res) => { await MenuIte
 router.get('/tables/availability', wrap(async (req, res) => {
   const { date, time, guests } = req.query, err = checkInput(date, time, guests);
   if (err) return bad(res, err);
-  const f = await freeTables(date, time, Number(guests));
-  res.json({ available: f.length > 0, tables: f.length });
+  const partySize = Number(guests);
+  const allTables = await Table.find({ active: true }).sort({ capacity: 1, number: 1 });
+  const suitable = allTables.filter(t => t.capacity >= partySize);
+  const keys = suitable.flatMap(t => slotKeys(t._id, date, time));
+  const taken = new Set((await Reservation.find({
+    status: { $in: ['pending', 'confirmed'] }, slots: { $in: keys }
+  })).flatMap(r => r.slots));
+  const tableStatus = allTables.map(t => {
+    const fits = t.capacity >= partySize;
+    const isFree = fits && !slotKeys(t._id, date, time).some(k => taken.has(k));
+    return {
+      number: t.number,
+      capacity: t.capacity,
+      suitable: fits,
+      available: isFree,
+      status: !fits ? 'not-suitable' : (isFree ? 'available' : 'booked')
+    };
+  });
+  const availableCount = tableStatus.filter(t => t.available).length;
+  res.set('Cache-Control', 'no-store');
+  res.json({ available: availableCount > 0, count: availableCount, tables: tableStatus });
 }));
 router.get('/tables', auth, admin, wrap(async (req, res) => res.json(await Table.find().sort({ number: 1 }))));
 router.post('/tables', auth, admin, wrap(async (req, res) => res.status(201).json(await Table.create(req.body))));
@@ -80,6 +99,38 @@ router.post('/reservations/lookup', wrap(async (req, res) => {
   if (!/^\S+@\S+\.\S+$/.test(email) || phone.length < 7) return bad(res, 'Enter the email and phone number used for the booking');
   const rows = await Reservation.find({ email, phone }).select('name email phone date time guests status createdAt').populate('table', 'number').sort({ date: -1, time: -1 });
   res.json(rows);
+}));
+
+// Guest customer cancellation with email + phone verification
+router.post('/reservations/lookup/cancel', wrap(async (req, res) => {
+  const reservationId = String(req.body.reservationId || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const phone = String(req.body.phone || '').replace(/\D/g, '');
+
+  if (!/^[a-f\d]{24}$/i.test(reservationId)) {
+    return bad(res, 'Invalid booking reference', 400);
+  }
+
+  if (!email || phone.length < 7) {
+    return bad(res, 'Enter your booking email and phone number', 400);
+  }
+
+  const r = await Reservation.findById(reservationId);
+
+  if (!r ||
+      String(r.email || '').trim().toLowerCase() !== email ||
+      String(r.phone || '').replace(/\D/g, '') !== phone) {
+    return bad(res, 'Booking not found or contact details do not match', 404);
+  }
+
+  if (!['pending', 'confirmed'].includes(r.status)) {
+    return bad(res, 'This booking can no longer be cancelled', 409);
+  }
+
+  r.status = 'cancelled';
+  await r.save();
+
+  res.json({ message: 'Reservation cancelled successfully', status: r.status });
 }));
 router.patch('/reservations/:id/cancel', auth, wrap(async (req, res) => {
   const r = await Reservation.findOne({ _id: req.params.id, user: req.user.id }); // owner-only

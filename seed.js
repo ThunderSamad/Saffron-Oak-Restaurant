@@ -12,7 +12,20 @@ const { User, Table, MenuItem } = require('./models');
   }
   await connectDB();
   if (!(await User.findOne({ role: 'admin' }))) await User.create({ name: 'Admin', email: process.env.ADMIN_EMAIL, password: await bcrypt.hash(process.env.ADMIN_PASSWORD, 10), role: 'admin' });
-  if (!(await Table.countDocuments())) await Table.insertMany([[1,2],[2,2],[3,4],[4,4],[5,4],[6,6],[7,6],[8,8]].map(([number, capacity]) => ({ number, capacity })));
+  // Upsert the restaurant's standard 14-table floor plan without deleting
+  // existing tables or reservations. Existing table numbers keep their IDs.
+  const floorPlan = [
+    [1,2], [2,2], [3,2], [4,2],
+    [5,4], [6,4], [7,4], [8,4], [9,4], [10,4], [11,4],
+    [12,6], [13,6], [14,8]
+  ];
+  for (const [number, capacity] of floorPlan) {
+    await Table.updateOne(
+      { number },
+      { $set: { capacity, active: true }, $setOnInsert: { number } },
+      { upsert: true }
+    );
+  }
   if (!(await MenuItem.countDocuments())) await MenuItem.insertMany([
     { name: 'Bruschetta', category: 'Starters', description: 'Grilled bread, tomato, basil, olive oil', price: 220 },
     { name: 'Tomato Soup', category: 'Starters', description: 'Slow-roasted tomato with cream', price: 180 },

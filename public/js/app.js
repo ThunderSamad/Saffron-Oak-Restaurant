@@ -34,7 +34,8 @@ const dishImageMap = {
   'veg biryani': '/images/dishes/veg-biryani.jpg',
   'bruschetta': 'https://itsonly.recipes/images/recipeimages/tomato-basil-bruschetta.webp',
   'tomato soup': 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1100&q=85',
-  'margherita pizza': 'https://www.cokespizza.com/assets/images/margherita-full.webp',
+'margherita pizza': '/images/dishes/margherita-pizza.webp',  
+'chicken tikka': '/images/dishes/chicken-tikka.webp', 
   'butter chicken': 'https://briyanisandkebabs.sg/api/public/images/178350942791.jpg',
   'cold coffee': 'https://instacuppastore.com/cdn/shop/articles/blog-iced-coffee-cover.jpg?v=1777809377',
   'fresh lime soda': 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto/738648e29bc0aa9de8e6648310ae8e77'

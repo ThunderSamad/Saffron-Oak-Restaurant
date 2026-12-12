@@ -1,9 +1,111 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reserve a Table | Saffron &amp; Oak</title><link rel="stylesheet" href="/css/style.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/images/saffron-oak-mark.svg"></head>
-<body><div id="nav"></div><main><section class="page-hero compact-hero"><div class="wrap"><span class="eyebrow">MAKE IT A DATE</span><h1>Your table <em>awaits.</em></h1><p>No account needed. Choose your date and time, share your details, and request your table in a few steps.</p></div></section><section class="booking-section"><div class="wrap booking-layout"><aside class="booking-aside"><span class="eyebrow">A FEW DETAILS</span><h2>Good times<br><em>start here.</em></h2><p>Bookings are for 90 minutes. Our seating hours are 12:00 PM – 9:00 PM.</p><div class="booking-perk"><span>01</span><p>Choose a date and time that works for you.</p></div><div class="booking-perk"><span>02</span><p>Check live table availability before booking.</p></div><div class="booking-perk"><span>03</span><p>Your reservation will be sent to our team for confirmation.</p></div></aside><form class="form-panel booking-form" id="f"><span class="eyebrow">RESERVATION DETAILS</span><h2>Book your <em>table.</em></h2><div class="form-row"><label>Full name<input name="name" autocomplete="name" required></label><label>Phone number<input name="phone" autocomplete="tel" required></label></div><label>Email address<input type="email" name="email" autocomplete="email" required></label><div class="form-row"><label>Date<input type="date" name="date" id="d" required></label><label>Time<select name="time" id="t" required></select></label></div><label>Number of guests<input type="number" name="guests" min="1" max="20" value="2" required></label><label>Special requests <span class="optional">(optional)</span><textarea name="notes" rows="3" placeholder="Allergies, occasion or anything we should know…"></textarea></label><div id="m" class="msg"></div><div class="form-actions"><button type="button" class="btn btn-outline" id="chk">Check availability</button><button class="btn" type="submit">Request a booking <span>→</span></button></div><p class="form-footnote">No login required. Your booking remains pending until confirmed by our restaurant team.</p></form></div></section></main><div id="foot"></div><script src="/js/app.js"></script><script>
-// Guest reservations are intentionally independent of customer login.
-d.min=new Date().toLocaleDateString('en-CA');
-for(let m=720;m<=1260;m+=30){const v=String(Math.floor(m/60)).padStart(2,'0')+':'+(m%60?'30':'00');t.add(new Option(v,v))}
-const vals=()=>Object.fromEntries(new FormData(f));
-chk.onclick=async()=>{const v=vals();if(!v.date||!v.time||!v.guests){show('m','Please choose a date, time and guest count.');return}try{const r=await api('/tables/availability?date='+encodeURIComponent(v.date)+'&time='+encodeURIComponent(v.time)+'&guests='+encodeURIComponent(v.guests));show('m',r.available?'Good news — a table is available at your selected time.':'Sorry, no table is free at that time. Try another slot.',r.available)}catch(x){show('m',x.message)}};
-f.onsubmit=async e=>{e.preventDefault();const submit=f.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Submitting…';try{const r=await api('/reservations',{method:'POST',body:vals()});const ref=String(r._id||'').slice(-6).toUpperCase();show('m','Your request is received! Table '+r.table.number+' · '+r.date+' at '+r.time+' · Reference '+ref+'. Status: pending confirmation.',1);f.reset();f.guests.value='2';}catch(x){show('m',x.message)}finally{submit.disabled=false;submit.innerHTML='Request a booking <span>→</span>'}};
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reserve a Table | Saffron &amp; Oak</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/images/saffron-oak-mark.svg">
+</head>
+<body>
+<div id="nav"></div>
+<main>
+<section class="page-hero compact-hero"><div class="wrap"><span class="eyebrow">MAKE IT A DATE</span><h1>Your table <em>awaits.</em></h1><p>Choose your date, time and party size to see which tables can accommodate your group.</p></div></section>
+<section class="booking-section"><div class="wrap booking-layout">
+<aside class="booking-aside"><span class="eyebrow">THE FLOOR PLAN</span><h2>A seat for<br><em>every occasion.</em></h2>
+<p>We have 14 tables for parties of 1–8 guests. The system automatically assigns the smallest suitable available table.</p>
+<div class="booking-perk"><span>01</span><p>Choose your date, time and number of guests.</p></div>
+<div class="booking-perk"><span>02</span><p>See every table's live availability for your selection.</p></div>
+<div class="booking-perk"><span>03</span><p>Your table is secured when the booking request succeeds.</p></div>
+<div class="floor-legend"><span><i class="dot free"></i> Available</span><span><i class="dot busy"></i> Booked</span><span><i class="dot muted"></i> Too small</span></div>
+</aside>
+<div class="booking-main">
+<form class="form-panel booking-form" id="bookingForm">
+<span class="eyebrow">RESERVATION DETAILS</span><h2>Book your <em>table.</em></h2>
+<div class="form-row"><label>Full name<input name="name" autocomplete="name" required></label><label>Phone number<input name="phone" autocomplete="tel" required></label></div>
+<label>Email address<input type="email" name="email" autocomplete="email" required></label>
+<div class="form-row"><label>Date<input type="date" name="date" id="bookingDate" required></label><label>Time<select name="time" id="bookingTime" required></select></label></div>
+<label>Number of guests<select name="guests" id="bookingGuests" required>
+<option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option><option value="8">8 guests</option>
+</select></label>
+<label>Special requests <span class="optional">(optional)</span><textarea name="notes" rows="3" placeholder="Allergies, occasion or anything we should know…"></textarea></label>
+<div id="bookingMessage" class="msg" role="status" aria-live="polite"></div>
+<div class="form-actions"><button type="button" class="btn btn-outline" id="checkAvailability">Check availability</button><button class="btn" type="submit">Request a booking <span>→</span></button></div>
+<p class="form-footnote">Pending and confirmed reservations both hold their table. You will see the assigned table after submitting.</p>
+</form>
+<section class="table-availability-panel" aria-live="polite">
+<div class="availability-heading"><div><span class="eyebrow">LIVE FLOOR PLAN</span><h2>Available <em>tables.</em></h2></div><span id="availabilityCount" class="availability-count">Choose a slot</span></div>
+<p class="availability-note" id="availabilityNote">Select a date, time and guest count to see the table status.</p>
+<div id="tableGrid" class="table-grid"><div class="table-empty">Your table availability will appear here.</div></div>
+<p class="availability-footnote">Availability refreshes automatically while this page is open.</p>
+</section>
+</div></div></section>
+</main><div id="foot"></div><script src="/js/app.js"></script>
+<script>
+(() => {
+ const form=document.getElementById('bookingForm');
+ const dateEl=document.getElementById('bookingDate');
+ const timeEl=document.getElementById('bookingTime');
+ const guestsEl=document.getElementById('bookingGuests');
+ const grid=document.getElementById('tableGrid');
+ const countEl=document.getElementById('availabilityCount');
+ const noteEl=document.getElementById('availabilityNote');
+ const messageEl=document.getElementById('bookingMessage');
+ const checkBtn=document.getElementById('checkAvailability');
+ const submitBtn=form.querySelector('[type="submit"]');
+ let refreshTimer=null;
+ const today=new Date(); dateEl.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ for(let mins=720;mins<=1260;mins+=30){
+   const hh=String(Math.floor(mins/60)).padStart(2,'0');
+   const mm=String(mins%60).padStart(2,'0');
+   const value=hh+':'+mm;
+   timeEl.add(new Option(value,value));
+ }
+ const selection=()=>({date:dateEl.value,time:timeEl.value,guests:guestsEl.value});
+ function renderTables(data){
+   countEl.textContent=data.count+' available';
+   noteEl.textContent='For '+guestsEl.value+' guest(s) on '+dateEl.value+' at '+timeEl.value+'.';
+   grid.innerHTML=data.tables.map(t=>{
+     const cls=t.status==='available'?'free':(t.status==='booked'?'busy':'muted');
+     const status=t.status==='available'?'Available':(t.status==='booked'?'Booked':'Too small');
+     return `<article class="table-tile ${cls}"><span class="table-icon">♧</span><strong>Table ${t.number}</strong><span>${t.capacity} seats</span><small>${status}</small></article>`;
+   }).join('');
+   if(!data.available) noteEl.textContent+=' No suitable tables are available. Please try another time.';
+ }
+ async function refreshAvailability(){
+   const v=selection();
+   if(!v.date||!v.time||!v.guests){grid.innerHTML='<div class="table-empty">Choose a date, time and guest count to see availability.</div>';countEl.textContent='Choose a slot';return;}
+   try{
+     const q=new URLSearchParams(v);
+     const data=await api('/tables/availability?'+q.toString());
+     renderTables(data);
+   }catch(err){
+     grid.innerHTML='<div class="table-empty">Could not load availability. Please try again.</div>';
+     countEl.textContent='Unavailable';noteEl.textContent=err.message;
+   }
+ }
+ function scheduleRefresh(){
+   clearInterval(refreshTimer);
+   refreshAvailability();
+   refreshTimer=setInterval(refreshAvailability,15000);
+ }
+ [dateEl,timeEl,guestsEl].forEach(el=>el.addEventListener('change',scheduleRefresh));
+ checkBtn.addEventListener('click',refreshAvailability);
+ form.addEventListener('submit',async e=>{
+   e.preventDefault();
+   submitBtn.disabled=true;submitBtn.textContent='Submitting…';
+   try{
+     const payload=Object.fromEntries(new FormData(form));
+     const result=await api('/reservations',{method:'POST',body:payload});
+     show('bookingMessage',`Booking request received! Table ${result.table.number} (${result.table.capacity} seats), ${result.date} at ${result.time}. Reference: ${String(result._id).slice(-6).toUpperCase()}. Status: ${result.status}.`,true);
+     form.reset();guestsEl.value='2';scheduleRefresh();
+   }catch(err){
+     show('bookingMessage',err.message,false);
+     await refreshAvailability();
+   }finally{
+     submitBtn.disabled=false;submitBtn.innerHTML='Request a booking <span>→</span>';
+   }
+ });
+ scheduleRefresh();
+})();
+</script>
+</body></html>

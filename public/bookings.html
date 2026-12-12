@@ -1,2 +1,159 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Bookings | Saffron &amp; Oak</title><link rel="stylesheet" href="/css/style.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/images/saffron-oak-mark.svg"></head>
-<body><div id="nav"></div><main><section class="dashboard-section"><div class="wrap"><div class="dashboard-heading"><div><span class="eyebrow">YOUR VISITS</span><h1>My <em>bookings.</em></h1><p>Look up a reservation securely with the email and phone number used when booking.</p></div><a class="btn" href="/reserve.html">Make a reservation <span>→</span></a></div><form class="form-panel lookup-panel" id="lookup"><div class="form-row"><label>Email address<input type="email" name="email" autocomplete="email" required></label><label>Phone number<input name="phone" autocomplete="tel" required></label></div><button class="btn" type="submit">Find my bookings <span>→</span></button></form><div id="m" class="msg"></div><div class="table-panel scroll"><table class="tbl"><thead><tr><th>Date</th><th>Time</th><th>Guests</th><th>Table</th><th>Status</th><th>Reference</th></tr></thead><tbody id="b"><tr><td colspan="6">Enter your booking email and phone number above.</td></tr></tbody></table></div></div></section></main><div id="foot"></div><script src="/js/app.js"></script><script>lookup.onsubmit=async e=>{e.preventDefault();try{const rows=await api('/reservations/lookup',{method:'POST',body:Object.fromEntries(new FormData(lookup))});b.innerHTML=rows.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.time)+'</td><td>'+x.guests+'</td><td>'+(x.table?x.table.number:'-')+'</td><td><span class="badge '+x.status+'">'+esc(x.status)+'</span></td><td>'+esc(String(x._id||'').slice(-6).toUpperCase())+'</td></tr>').join('')||'<tr><td colspan="6">No reservations matched those details. Check your email and phone number.</td></tr>';show('m',rows.length+' booking(s) found.',true)}catch(x){show('m',x.message)}};</script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>My Bookings | Saffron &amp; Oak</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/saffron-oak-mark.svg">
+</head>
+<body>
+    <div id="nav"></div>
+
+    <main>
+        <section class="dashboard-section">
+            <div class="wrap">
+                <div class="dashboard-heading">
+                    <div>
+                        <span class="eyebrow">YOUR VISITS</span>
+                        <h1>My <em>bookings.</em></h1>
+                        <p>Look up and manage your reservations using your booking email and phone number.</p>
+                    </div>
+                    <a class="btn" href="/reserve.html">Make a reservation <span>→</span></a>
+                </div>
+
+                <form class="form-panel lookup-panel" id="lookup">
+                    <div class="form-row">
+                        <label>Email address
+                            <input type="email" name="email" autocomplete="email" required>
+                        </label>
+                        <label>Phone number
+                            <input name="phone" autocomplete="tel" required>
+                        </label>
+                    </div>
+                    <button class="btn" type="submit">Find my bookings <span>→</span></button>
+                </form>
+
+                <div id="m" class="msg"></div>
+
+                <div class="table-panel scroll">
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Guests</th>
+                                <th>Table</th>
+                                <th>Status</th>
+                                <th>Reference</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="b">
+                            <tr>
+                                <td colspan="7">Enter your booking email and phone number above.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="foot"></div>
+    <script src="/js/app.js"></script>
+
+    <script>
+    (() => {
+        const lookupForm = document.getElementById('lookup');
+        const bookingsBody = document.getElementById('b');
+        const message = document.getElementById('m');
+
+        let contact = {};
+
+        async function loadBookings() {
+            const rows = await api('/reservations/lookup', {
+                method: 'POST',
+                body: contact
+            });
+
+            bookingsBody.innerHTML = rows.map(x => {
+                const canCancel = ['pending', 'confirmed'].includes(x.status);
+
+                return `
+                    <tr>
+                        <td>${esc(x.date)}</td>
+                        <td>${esc(x.time)}</td>
+                        <td>${x.guests}</td>
+                        <td>${x.table ? x.table.number : '-'}</td>
+                        <td><span class="badge ${esc(x.status)}">${esc(x.status)}</span></td>
+                        <td>${esc(String(x._id || '').slice(-6).toUpperCase())}</td>
+                        <td>
+                            ${canCancel
+                                ? `<button class="btn cancel-booking"
+                                     type="button"
+                                     data-id="${esc(x._id)}">
+                                     Cancel
+                                   </button>`
+                                : '—'}
+                        </td>
+                    </tr>
+                `;
+            }).join('') || `
+                <tr><td colspan="7">
+                    No reservations matched those details.
+                </td></tr>
+            `;
+
+            show('m', rows.length + ' booking(s) found.', true);
+        }
+
+        lookupForm.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            contact = Object.fromEntries(new FormData(lookupForm));
+
+            try {
+                await loadBookings();
+            } catch (error) {
+                show('m', error.message, false);
+            }
+        });
+
+        bookingsBody.addEventListener('click', async event => {
+            const button = event.target.closest('.cancel-booking');
+            if (!button) return;
+
+            const reservationId = button.dataset.id;
+
+            if (!confirm('Are you sure you want to cancel this reservation?')) {
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Cancelling...';
+
+            try {
+                const result = await api('/reservations/lookup/cancel', {
+                    method: 'POST',
+                    body: {
+                        reservationId,
+                        email: contact.email,
+                        phone: contact.phone
+                    }
+                });
+
+                show('m', result.message, true);
+                await loadBookings();
+            } catch (error) {
+                button.disabled = false;
+                button.textContent = 'Cancel';
+                show('m', error.message, false);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -150,3 +150,33 @@ body{background:var(--paper);color:var(--ink)}
 @media(max-width:640px){
   .brand-symbol{width:40px;height:40px;flex-basis:40px}
 }
+
+
+/* Live restaurant floor-plan availability */
+.booking-main { min-width: 0; display: grid; gap: 28px; }
+.floor-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:24px; font-size:.82rem; color:var(--muted,#777); }
+.floor-legend span { display:inline-flex; align-items:center; gap:7px; }
+.dot { width:9px; height:9px; border-radius:50%; display:inline-block; background:#999; }
+.dot.free { background:#39845b; } .dot.busy { background:#b85a52; } .dot.muted { background:#aaa; }
+.availability-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:8px; }
+.availability-heading h2 { margin:5px 0 0; }
+.availability-count { border-radius:30px; padding:8px 13px; background:#e8f2eb; color:#286541; font-size:.82rem; font-weight:700; white-space:nowrap; }
+.availability-note,.availability-footnote { color:var(--muted,#777); font-size:.9rem; line-height:1.6; }
+.table-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.table-tile { min-height:126px; padding:15px 10px; border:1px solid #ddd; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; text-align:center; background:#fff; }
+.table-tile .table-icon { font-size:1.35rem; line-height:1; }
+.table-tile strong { font-size:.95rem; }
+.table-tile span:not(.table-icon) { font-size:.78rem; color:#777; }
+.table-tile small { font-size:.72rem; font-weight:700; }
+.table-tile.free { border-color:#a9cdb4; background:#f1f8f3; color:#286541; }
+.table-tile.free small { color:#286541; }
+.table-tile.busy { border-color:#e0b8b4; background:#fbf1f0; color:#91433d; }
+.table-tile.busy small { color:#91433d; }
+.table-tile.muted { border-color:#e2e2e2; background:#f4f4f2; color:#888; }
+.table-tile.muted small { color:#888; }
+.table-empty { grid-column:1/-1; border:1px dashed #ccc; border-radius:12px; padding:25px; text-align:center; color:#777; }
+.availability-footnote { font-size:.78rem; margin-top:14px; }
+@media(max-width:650px) {
+ .table-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .availability-heading { align-items:start; flex-direction:column; }
+}
